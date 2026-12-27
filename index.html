@@ -12,6 +12,15 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <title>Z.ad | النقط والتقديرات</title>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rimnisrine3-design.github.io/Zad/">
+<meta property="og:title" content="Z.ad | النقط والتقديرات">
+<meta property="og:description" content="تطبيق لتدبير النقط والتقديرات، يعمل دون اتصال.">
+<meta property="og:image" content="https://rimnisrine3-design.github.io/Zad/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://rimnisrine3-design.github.io/Zad/og-image.jpg">
 <meta name="claude:search" content="تطبيق Z.ad لتعبئة تقديرات التلاميذ انطلاقا من ملفات نقط المراقبة المستمرة المصدرة من مسار. يحسب نقطة المادة (75% فروض و25% أنشطة مندمجة)، ويولد التقديرات بالعربية أو الفرنسية أو الإنجليزية، مع لوحة قيادة بمحارير وبطاريات ووثائق مطبوعة بترويسة المؤسسة. واجهة خضراء بشريط سفلي ورمز دخول.">
 <style>
 :root{color-scheme:light;--bg:#eef5f2;--card:#fff;--ink:#16302b;--mute:#5b736d;--line:#c3d8d1;--acc:#0f6b5c;--acc2:#17b26a;--gold:#ffd54d;--nav:64px}
@@ -315,7 +324,7 @@ $("#savei").onclick=()=>{$$("[data-f]").forEach(i=>INST[i.dataset.f]=i.value.tri
 $("#hdpick").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const w=Math.min(1600,img.width),h=Math.round(img.height*w/img.width);const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);if(store.set("za-header",c.toDataURL("image/jpeg",.9))){paintHeader();toast("تم اعتماد الترويسة الجديدة.")}else toast("الصورة كبيرة جدا، اختر صورة أصغر.")};img.src=r.result};r.readAsDataURL(f);e.target.value=""};
 $("#hdreset").onclick=()=>{localStorage.removeItem("za-header");paintHeader();toast("تمت استعادة الترويسة الافتراضية.")};
 $("#ipick").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const b=await readBook(await f.arrayBuffer(),f.name);const sh=b.sheets.find(s=>analyse(s));if(!sh)throw 0;const m=analyse(sh).meta;fillInst(m,true);toast("تم استيراد معطيات المؤسسة من الملف.")}catch(_){toast("تعذر استيراد المعطيات من هذا الملف.")}};
-$("#wipe").onclick=async()=>{if(!await ask("مسح كل ملفات النقط المحفوظة على هذا الجهاز؟"))return;localStorage.removeItem("za-files");BOOKS.length=0;$("#files").innerHTML="";toast("تم المسح.")};
+$("#wipe").onclick=async()=>{if(!await ask("مسح كل ملفات النقط المحفوظة على هذا الجهاز؟"))return;localStorage.removeItem("za-files");BOOKS.length=0;$("#files").innerHTML="";msg("");toast("تم المسح.")};
 function fillInst(m,force){
   const map={school:m.school?fixSchool(m.school):"",direction:m.direction?fixDir(m.direction):"",academy:m.academy?("الأكاديمية الجهوية للتربية والتكوين لجهة "+m.academy.replace(/\s*-\s*/g," - ").replace(/\s+/g," ").trim()):"",year:m.year||""};
   let ch=false;for(const k in map)if(map[k]&&(force||!INST[k])){INST[k]=map[k];ch=true}
@@ -535,7 +544,7 @@ async function download(book){
 const inArtifact=()=>!!(window.claude&&typeof window.claude.use==="function");
 function ask(text){return new Promise(res=>{const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px";
   d.innerHTML=`<div style="background:var(--card);color:var(--ink);border-radius:16px;padding:16px;max-width:360px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.3)"><div style="font-weight:700;margin-bottom:14px"></div><div class="row" style="justify-content:flex-end"><button class="ghost" data-v="0">إلغاء</button><button class="go" data-v="1">تأكيد</button></div></div>`;
-  d.querySelector("div div").textContent=text;d.onclick=e=>{const b=e.target.closest("button");if(b){d.remove();res(b.dataset.v==="1")}};document.body.appendChild(d)})}
+  d.querySelector("div>div>div").textContent=text;d.onclick=e=>{const b=e.target.closest("button");if(b){d.remove();res(b.dataset.v==="1")}};document.body.appendChild(d)})}
 async function saveBlob(blob,name){
   if(inArtifact()&&!window.ZadAndroid){const dl=await claude.use("downloads");if(dl){try{await dl.save({filename:name,data:blob});msg("تم حفظ «"+name+"».","ok")}catch(e){if(e&&e.code!=="declined")msg("تعذر الحفظ هنا. افتح التطبيق في المتصفح أو على الهاتف.","err")}}else msg("الحفظ غير متاح في هذه النافذة. استعمل تطبيق الهاتف أو المتصفح.","err");return}
   if(window.ZadAndroid){const b=b64(await blob.arrayBuffer());const ok=ZadAndroid.saveFile(name,b);msg(ok?"تم حفظ «"+name+"» في مجلد التنزيلات (Download).":"تعذر الحفظ على الهاتف.",ok?"ok":"err");toast(ok?"تم الحفظ في Download":"تعذر الحفظ");return}
